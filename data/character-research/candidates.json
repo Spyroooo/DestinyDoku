@@ -4224,13 +4224,23 @@
         },
         "roles": {
           "value": [
-            "Leader"
+            "Leader",
+            "Boss"
           ],
-          "status": "curated",
+          "status": "confirmed",
           "sources": [
-            "https://www.destinypedia.com/The_Witness"
+            "https://www.destinypedia.com/The_Witness",
+            "https://www.destinypedia.com/Salvation%27s_Edge"
           ],
-          "note": ""
+          "note": "User-confirmed correction: the Witness is the final boss of Salvation’s Edge. Leader remains an additional role.",
+          "previousResearch": {
+            "value": [
+              "Leader"
+            ],
+            "status": "curated",
+            "note": ""
+          },
+          "confirmedBy": "user"
         },
         "debutGame": {
           "value": "destiny2",

@@ -969,7 +969,8 @@
         "Dread"
       ],
       "roles": [
-        "Leader"
+        "Leader",
+        "Boss"
       ],
       "debutGame": "destiny2",
       "firstReleaseId": "witch-queen"

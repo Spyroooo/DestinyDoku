@@ -53,7 +53,7 @@ Generated from [candidates.json](candidates.json). Edit that file, then run `nod
 | [Eramis](https://www.destinypedia.com/Eramis,_Kell_of_Darkness) | Eliksni | Female | Not applicable | — | Leader, Boss | Destiny 2 | S12: Beyond Light / Season of the Hunt (2020) |
 | [Savathûn](https://www.destinypedia.com/Savath%C3%BBn,_the_Witch_Queen) | Hive | Female | Hive Lightbearer | Lucent Brood | Leader, Lightbearer, Boss | Destiny 2 | S15: Season of the Lost (2021) |
 | [Xivu Arath](https://www.destinypedia.com/Xivu_Arath,_God_of_War) | Hive | Female | Not applicable | Xivu Arath's Horde, Wrathborn | Leader | Destiny 2 | S21: Season of the Deep (2023) |
-| [The Witness](https://www.destinypedia.com/The_Witness) | Unknown | — | Not applicable | Black Fleet, Dread | Leader | Destiny 2 | S16: The Witch Queen / Season of the Risen (2022) |
+| [The Witness](https://www.destinypedia.com/The_Witness) | Unknown | — | Not applicable | Black Fleet, Dread | Leader, Boss | Destiny 2 | S16: The Witch Queen / Season of the Risen (2022) |
 | [Oryx](https://www.destinypedia.com/Oryx,_the_Taken_King) | Hive | Male | Not applicable | Blood of Oryx, Taken | Leader, Boss | Destiny 1 | S18: Season of Plunder (2022) |
 | [Rhulk](https://www.destinypedia.com/Rhulk,_Disciple_of_the_Witness) | Lubraean | Male | Not applicable | Black Fleet | Disciple, Boss | Destiny 2 | S16: The Witch Queen / Season of the Risen (2022) |
 | [Nezarec](https://www.destinypedia.com/Nezarec,_Final_God_of_Pain) | Tormentor | Male | Not applicable | Black Fleet | Disciple, Boss | Destiny 2 | S20: Lightfall / Season of Defiance (2023) |
@@ -204,6 +204,7 @@ These explain identity, date and classification choices, including researched va
 
 - **Being type:** User-confirmed gameplay being-type label. Earlier research and alternative classifications are retained in previousResearch.
 - **Gender:** User retained the empty gender value; no gender classification selected. This is an intentional blank, not a pending review item.
+- **Role:** User-confirmed correction: the Witness is the final boss of Salvation’s Edge. Leader remains an additional role.
 - **Debut game:** Uses first actual game appearance, including speech or a recognizable depiction; earlier Destiny 1 lore mentions alone do not make this Destiny 1.
 - **First D2 appearance:** User selected S16 / The Witch Queen for the revealed character rather than the Shadowkeep player double.
 
