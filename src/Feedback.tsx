@@ -8,7 +8,7 @@ export default function Feedback() {
     <section className="feedback-page" aria-labelledby="feedback-title">
       <p className="eyebrow">Help shape DestinyDoku</p>
       <h1 id="feedback-title">Send feedback</h1>
-      <p>Found a bug, spotted incorrect weapon data, or have an idea? Tell us about it. No account needed.</p>
+      <p>Found a bug, spotted incorrect weapon or character data, or have an idea? Tell us about it. No account needed.</p>
       {!configured && <p className="feedback-notice" role="status">Feedback submissions will be available soon. Please check back later.</p>}
       <form className="feedback-form" action={configured ? `https://formspree.io/f/${formspreeFormId}` : undefined} method="POST"
         onSubmit={(event) => { if (!configured) event.preventDefault() }}>
@@ -21,6 +21,7 @@ export default function Feedback() {
           <select id="feedback-category" name="category" required defaultValue="bug">
             <option value="bug">Bug report</option>
             <option value="weapon-data">Incorrect weapon data</option>
+            <option value="character-data">Incorrect character data</option>
             <option value="feature">Feature request</option>
             <option value="other">Other feedback</option>
           </select>
