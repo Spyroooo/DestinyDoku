@@ -1,14 +1,8 @@
-const calendar = new Intl.DateTimeFormat('en-CA', {
-  timeZone: 'Europe/Zurich', year: 'numeric', month: '2-digit', day: '2-digit',
-})
+import { dailyDate as counterDate } from '../../src/daily-reset.ts'
 
-export function counterDate(now = Date.now()) {
-  const parts = calendar.formatToParts(now)
-  const part = (type) => parts.find((entry) => entry.type === type).value
-  return `${part('year')}-${part('month')}-${part('day')}`
-}
+export { counterDate }
 
-// Export the clock-injected handler for deterministic midnight/DST tests.
+// Export the clock-injected handler for deterministic reset tests.
 export async function handleRequest(request, env, now = Date.now()) {
   const url = new URL(request.url)
   const origin = request.headers.get('Origin')

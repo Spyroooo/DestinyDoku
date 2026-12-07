@@ -2,37 +2,15 @@ import type { Weapon } from '../../types/weapon'
 import { canBeAnswer, createRound, restoreRound } from './logic'
 import type { Round } from './logic'
 
-export const DAILY_TIME_ZONE = 'Europe/Zurich'
+export { dailyDate, nextDailyReset } from '../../daily-reset.ts'
+
 export const PRACTICE_STORAGE_KEY = 'destinydoku:weapons:practice:v1'
 export const DEVELOPMENT_DAILY_KEY = 'destinydoku:weapons:development:last-daily-answer'
-const calendar = new Intl.DateTimeFormat('en-CA', {
-  timeZone: DAILY_TIME_ZONE, year: 'numeric', month: '2-digit', day: '2-digit',
-})
-
-export function dailyDate(now = Date.now()): string {
-  const parts = calendar.formatToParts(now)
-  const part = (name: string) => parts.find((entry) => entry.type === name)!.value
-  return `${part('year')}-${part('month')}-${part('day')}`
-}
 
 function checkDate(day: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || new Date(`${day}T00:00:00Z`).toISOString().slice(0, 10) !== day) {
     throw new Error('Invalid daily date')
   }
-}
-
-/** Find the next Zurich midnight; calendar days can be 23, 24 or 25 hours. */
-export function nextDailyReset(day: string): number {
-  checkDate(day)
-  const nextUtcDate = Date.parse(`${day}T00:00:00Z`) + 24 * 60 * 60 * 1000
-  let before = nextUtcDate - 3 * 60 * 60 * 1000
-  let after = nextUtcDate + 60 * 60 * 1000
-  while (after - before > 1) {
-    const middle = Math.floor((before + after) / 2)
-    if (dailyDate(middle) === day) before = middle
-    else after = middle
-  }
-  return after
 }
 
 /** Stable for a given date and set of eligible IDs, regardless of JSON order. */

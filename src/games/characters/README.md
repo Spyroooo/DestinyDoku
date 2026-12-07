@@ -10,7 +10,7 @@ The roster includes the Consul, Taniks (one entry across incarnations), the Nine
 
 Clues: being type, gender, class, affiliation, role, debut game and D2 introduction. Affiliation and role use exact-set/overlap/no-overlap comparisons. Deliberately empty gender/affiliation fields compare as gray (unavailable), rather than counting two blanks as matching facts. An exact character guess wins and makes the final row green. Explicit Unknown being-type values remain real game categories. Non-Guardian class labels are normalized to None in the playable catalog.
 
-The first-letter hint unlocks after 3 incorrect guesses; the selected D2 introduction unlocks after 5. Neither is disclosed until clicked. Hints and round progress are saved separately for each mode. Daily puzzles reset at Europe/Zurich midnight, sharing the Weapons calendar/countdown functions, with a distinct character seed and storage namespace. Development edits reset both modes and change the development daily answer without touching production saves or live counters.
+The first-letter hint unlocks after 3 incorrect guesses; the selected D2 introduction unlocks after 5. Neither is disclosed until clicked. Hints and round progress are saved separately for each mode. Daily puzzles reset at 17:00 UTC year-round, sharing the Weapons calendar/countdown functions, with a distinct character seed and storage namespace. Development edits reset both modes and change the development daily answer without touching production saves or live counters.
 
 ## Community counters
 

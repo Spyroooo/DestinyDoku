@@ -45,4 +45,5 @@ footer { padding: 24px; border-top: 1px solid #ffffff14; background: #0b1019b3; 
 }
 
 .feedback-prompt { margin-top: 8px; }
+.ai-disclosure { margin-top: 8px; font-size: 0.9em; }
 .feedback-prompt a { color: #d9bb7e; text-decoration: underline; text-underline-offset: 3px; }

@@ -7,7 +7,7 @@ import ts from 'typescript'
 import { counterDate, handleRequest } from '../cloudflare/daily-counter/worker.mjs'
 
 const origin = 'https://destinydoku.com'
-const day = '2026-11-16', now = Date.parse(`${day}T12:00:00Z`)
+const day = '2026-11-16', now = Date.parse(`${day}T18:00:00Z`)
 const id = '7d805158-098a-4ebc-bdb2-0a5444351e8b'
 const other = 'b6bd4486-9b92-4abd-8b77-bb11c058ab4e'
 function database() {
@@ -43,18 +43,28 @@ test('counter SQL counts each browser once, survives retries, and starts a new d
     const stored = DB.db.prepare('SELECT browser_hash FROM daily_completions').all()
     assert.equal(stored.length, 2)
     assert(stored.every((row) => /^[a-f0-9]{64}$/.test(row.browser_hash) && row.browser_hash !== id))
-    const next = '2026-11-17', tomorrow = Date.parse(`${next}T12:00:00Z`)
+    const next = '2026-11-17', tomorrow = Date.parse(`${next}T18:00:00Z`)
     const response = await handleRequest(request('POST', { dayKey: next, clientId: id }), env, tomorrow)
     assert.equal((await response.json()).count, 1)
     assert.equal(DB.db.prepare('SELECT completions FROM daily_totals WHERE day_key = ?').get(day).completions, 2)
   } finally { DB.db.close() }
 })
 
-test('counter date agrees with Zurich midnight and daylight saving', () => {
-  assert.equal(counterDate(Date.parse('2026-11-16T22:59:59Z')), '2026-11-16')
-  assert.equal(counterDate(Date.parse('2026-11-16T23:00:00Z')), '2026-11-17')
-  assert.equal(counterDate(Date.parse('2026-07-15T21:59:59Z')), '2026-07-15')
-  assert.equal(counterDate(Date.parse('2026-07-15T22:00:00Z')), '2026-07-16')
+test('counter assignments roll over at 17:00 UTC in winter and summer', async () => {
+  const DB = database(), env = { DB }
+  try {
+    for (const [previousDay, resetDay] of [['2026-01-15', '2026-01-16'], ['2026-07-15', '2026-07-16']]) {
+      const reset = Date.parse(`${resetDay}T17:00:00Z`)
+      assert.equal(counterDate(reset - 1), previousDay)
+      assert.equal(counterDate(reset), resetDay)
+      for (const game of ['weapons', 'characters']) {
+        const post = (dayKey, at) => handleRequest(request('POST', { dayKey, clientId: id }, origin, `/${game}/daily`), env, at)
+        assert.equal((await post(previousDay, reset - 1)).status, 200)
+        assert.equal((await post(previousDay, reset)).status, 409)
+        assert.equal((await (await post(resetDay, reset)).json()).count, 1)
+      }
+    }
+  } finally { DB.db.close() }
 })
 
 test('practice counts distinct completed runs and deduplicates retries even on later days', async () => {
@@ -63,23 +73,23 @@ test('practice counts distinct completed runs and deduplicates retries even on l
   try {
     assert.equal((await (await handleRequest(request('GET', undefined, origin, '/weapons/practice'), env, now)).json()).count, 0)
     for (let retry = 0; retry < 3; retry++) {
-      assert.equal((await (await post(id, `${day}T11:59:00Z`)).json()).count, 1)
+      assert.equal((await (await post(id, `${day}T17:59:00Z`)).json()).count, 1)
     }
-    assert.equal((await (await post(other, `${day}T11:59:00Z`)).json()).count, 2)
-    const tomorrow = Date.parse('2026-11-17T12:00:00Z')
-    const retry = await (await post(id, '2026-11-17T11:59:00Z', tomorrow)).json()
+    assert.equal((await (await post(other, `${day}T17:59:00Z`)).json()).count, 2)
+    const tomorrow = Date.parse('2026-11-17T18:00:00Z')
+    const retry = await (await post(id, '2026-11-17T17:59:00Z', tomorrow)).json()
     assert.equal(retry.recorded, true)
     assert.equal(retry.count, 0, 'Changing the submission date cannot recount a run')
     const offline = '165cd478-27cd-4ae5-85f9-16ea13338ae3'
-    assert.equal((await (await post(offline, `${day}T22:59:00Z`, tomorrow)).json()).count, 0)
+    assert.equal((await (await post(offline, '2026-11-17T16:59:00Z', tomorrow)).json()).count, 0)
     assert.equal(DB.db.prepare('SELECT completions FROM practice_totals WHERE day_key = ?').get(day).completions, 3)
     const newRun = '7cd96726-dc4c-4200-ab8c-eaf189037007'
-    assert.equal((await (await post(newRun, `${day}T23:01:00Z`, tomorrow)).json()).count, 1, 'Finished after Zurich midnight counts toward the next day')
+    assert.equal((await (await post(newRun, '2026-11-17T17:01:00Z', tomorrow)).json()).count, 1, 'Finished after the Destiny reset counts toward the next day')
     assert.equal((await (await handleRequest(request(), env, now)).json()).count, 0, 'Daily challenge count is separate')
-    assert.equal((await post('bad-id', `${day}T11:59:00Z`)).status, 400)
+    assert.equal((await post('bad-id', `${day}T17:59:00Z`)).status, 400)
     assert.equal((await post(id, 'not-a-date')).status, 400)
-    assert.equal((await post(id, '2026-10-01T12:00:00Z')).status, 400)
-    assert.equal((await post(id, '2026-12-01T12:00:00Z')).status, 400)
+    assert.equal((await post(id, '2026-10-01T18:00:00Z')).status, 400)
+    assert.equal((await post(id, '2026-12-01T18:00:00Z')).status, 400)
   } finally { DB.db.close() }
 })
 
@@ -280,13 +290,13 @@ test('character daily and unlimited completions are isolated from Weapons and de
     const daily=await handleRequest(request('POST',{dayKey:day,clientId:id},origin,`/${game}/daily`),env,now)
     assert.equal(daily.status,200)
     assert.equal((await daily.json()).count,1)
-    const practice=await handleRequest(request('POST',{runId:id,completedAt:`${day}T11:59:00Z`},origin,`/${game}/practice`),env,now)
+    const practice=await handleRequest(request('POST',{runId:id,completedAt:`${day}T17:59:00Z`},origin,`/${game}/practice`),env,now)
     assert.equal(practice.status,200)
     assert.equal((await practice.json()).count,1)
    }
   }
   await handleRequest(request('POST',{dayKey:day,clientId:other},origin,'/characters/daily'),env,now)
-  await handleRequest(request('POST',{runId:other,completedAt:`${day}T11:59:00Z`},origin,'/characters/practice'),env,now)
+  await handleRequest(request('POST',{runId:other,completedAt:`${day}T17:59:00Z`},origin,'/characters/practice'),env,now)
   for(const mode of ['daily','practice']){
    assert.equal((await (await handleRequest(request('GET',undefined,origin,`/weapons/${mode}`),env,now)).json()).count,1)
    assert.equal((await (await handleRequest(request('GET',undefined,origin,`/characters/${mode}`),env,now)).json()).count,2)

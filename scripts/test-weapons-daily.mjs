@@ -9,28 +9,28 @@ const compile = (name) => ts.transpileModule(readFileSync(new URL(`../src/games/
 const url = (source) => `data:text/javascript;base64,${Buffer.from(source).toString('base64')}`
 const logicUrl = url(compile('logic'))
 const logic = await import(logicUrl)
-const daily = await import(url(compile('daily').replace(/from ['"]\.\/logic['"]/g, `from '${logicUrl}'`)))
+const daily = await import(url(compile('daily').replace("'../../daily-reset.ts'", JSON.stringify(new URL('../src/daily-reset.ts', import.meta.url).href)).replace(/from ['"]\.\/logic['"]/g, `from '${logicUrl}'`)))
 const read = (name) => JSON.parse(readFileSync(new URL(`../src/data/destiny2/${name}.json`, import.meta.url), 'utf8'))
 const pool = read('weapons'), releases = read('releases'), signature = logic.catalogSignature(pool, releases)
 
-test('daily calendar changes at Zurich midnight in winter and summer, independent of system zone', () => {
-  for (const [before, midnight, previousDay, nextDay] of [
-    ['2026-01-15T22:59:59.999Z', '2026-01-15T23:00:00Z', '2026-01-15', '2026-01-16'],
-    ['2026-07-15T21:59:59.999Z', '2026-07-15T22:00:00Z', '2026-07-15', '2026-07-16'],
+test('daily calendar changes at 17:00 UTC, including both Zurich clock changes', () => {
+  const zurichHour = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/Zurich', hour: '2-digit', hourCycle: 'h23',
+  })
+  for (const [day, previousDay, localHour] of [
+    ['2026-01-01', '2025-12-31', '18'],
+    ['2026-03-28', '2026-03-27', '18'],
+    ['2026-03-29', '2026-03-28', '19'],
+    ['2026-10-24', '2026-10-23', '19'],
+    ['2026-10-25', '2026-10-24', '18'],
   ]) {
-    assert.equal(daily.dailyDate(Date.parse(before)), previousDay)
-    assert.equal(daily.dailyDate(Date.parse(midnight)), nextDay)
-    assert.equal(daily.nextDailyReset(previousDay), Date.parse(midnight))
+    const reset = Date.parse(`${day}T17:00:00Z`)
+    assert.equal(daily.dailyDate(reset - 1), previousDay)
+    assert.equal(daily.dailyDate(reset), day)
+    assert.equal(daily.nextDailyReset(previousDay), reset)
+    assert.equal(daily.nextDailyReset(day) - reset, 24 * 60 * 60 * 1000)
+    assert.equal(zurichHour.format(reset), localHour)
   }
-})
-
-test('daily resets follow 23-hour and 25-hour daylight-saving days', () => {
-  const springStart = Date.parse('2026-03-28T23:00:00Z')
-  const autumnStart = Date.parse('2026-10-24T22:00:00Z')
-  assert.equal(daily.dailyDate(springStart), '2026-03-29')
-  assert.equal(daily.dailyDate(autumnStart), '2026-10-25')
-  assert.equal(daily.nextDailyReset('2026-03-29') - springStart, 23 * 60 * 60 * 1000)
-  assert.equal(daily.nextDailyReset('2026-10-25') - autumnStart, 25 * 60 * 60 * 1000)
 })
 
 test('daily answers are deterministic across catalogue order and exclude Unreleased entries', () => {

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 import ts from 'typescript'
+import * as reset from '../src/daily-reset.ts'
 
 const read=(name)=>JSON.parse(readFileSync(new URL(`../src/data/destiny2/${name}.json`,import.meta.url),'utf8'))
 const pool=read('weapons'),releases=read('releases')
@@ -20,7 +21,7 @@ function harness(development,session=new Map()){
  const jsx=(type,props,key)=>({type,props,key})
  const hot={on:(name,callback)=>events.set(name,callback),off:(name)=>events.delete(name)}
  const math=Object.create(Math);math.random=()=>0
- const modules={react,'react/jsx-runtime':{jsx,jsxs:jsx,Fragment:'fragment'},'../../data/destiny2':{playableWeapons:pool,releases},'./assets':{assetUrl:(path)=>path},'./weapons.css':{},'./ClueIcons':{default:()=>null},'./CategoryHelp':{default:()=>null},'./DailyCounter':{default:()=>null}}
+ const modules={'../../daily-reset.ts':reset,react,'react/jsx-runtime':{jsx,jsxs:jsx,Fragment:'fragment'},'../../data/destiny2':{playableWeapons:pool,releases},'./assets':{assetUrl:(path)=>path},'./weapons.css':{},'./ClueIcons':{default:()=>null},'./CategoryHelp':{default:()=>null},'./DailyCounter':{default:()=>null}}
  for(const [module,file]of [['./logic','logic.ts'],['./daily','daily.ts'],['./WinSummary','WinSummary.tsx'],['Weapons','Weapons.tsx']]){
   const source=readFileSync(new URL(`../src/games/weapons/${file}`,import.meta.url),'utf8').replaceAll('import.meta.env.DEV','__development').replaceAll('import.meta.hot','__hot')
   const {outputText}=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2023,module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}})

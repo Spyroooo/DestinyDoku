@@ -148,6 +148,7 @@ function App() {
 
       <footer>
         <p>DestinyDoku · An unofficial Destiny fan project</p>
+        <p className="ai-disclosure">I used AI tools to help design parts of this site and research some of the game data.</p>
         <p className="feedback-prompt">Found a bug, spotted incorrect data, or have an idea? <a href="/feedback">Send feedback or suggest an improvement →</a></p>
       </footer>
     </div>

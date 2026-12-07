@@ -1,15 +1,14 @@
 # Weapons modes
 
 - `/weapons` and `/weapons/practice`: unlimited practice with random answers.
-- `/weapons/daily`: one deterministic challenge for each Europe/Zurich date.
+- `/weapons/daily`: one deterministic challenge for each Destiny reset day.
 
 Both modes allow unlimited guesses. Practice can start another round after a win;
-the daily challenge stays completed until the next Zurich midnight. Both use the
+the daily challenge stays completed until the next 17:00 UTC reset. Both use the
 reviewed weapon catalogue and exclude Unreleased entries from hidden answers.
 
-Daily date calculations explicitly use `Europe/Zurich`, independently of a
-player's browser time zone. Reset timestamps follow calendar midnights, including
-23-hour and 25-hour daylight-saving days. A timer and focus/visibility events
+Daily challenges start at 17:00 UTC year-round. That is 18:00 in Switzerland in
+winter and 19:00 in summer. The challenge date is the UTC date on which it started. A timer and focus/visibility events
 refresh the date; submitting a guess also checks the current date before accepting
 it. A date change remounts the daily round without touching practice.
 
@@ -19,7 +18,7 @@ answer and guess history. Restoration checks both the expected daily answer and
 the normal round invariants. Storage failures leave both modes usable and show
 the existing storage notice.
 
-Daily answer selection sorts eligible IDs before hashing the Zurich date, so
+Daily answer selection sorts eligible IDs before hashing the challenge date, so
 JSON ordering does not affect the result. The current catalogue determines the
 answer pool; an incompatible catalogue update resets saved rounds as before.
 Daily share results include their date and the daily-mode link. The page shows
@@ -37,7 +36,7 @@ the form records the guess. Winning shows the original result panel above the co
 by the original numbered share grid. Only the result headings and wording are
 updated. Practice offers another round; daily offers a link to practice.
 
-`scripts/test-weapons-daily.mjs` covers midnight boundaries, daylight-saving
+`scripts/test-weapons-daily.mjs` covers 17:00 UTC boundaries, daylight-saving
 transitions, deterministic selection, unreleased exclusions, date-separated
 saves, win restoration, stale saves and mode-specific sharing.
 `scripts/test-weapons-interface.mjs` covers selecting versus submitting, the

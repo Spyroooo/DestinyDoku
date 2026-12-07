@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 import ts from 'typescript'
+import * as reset from '../src/daily-reset.ts'
 
 const {characters:pool,releases}=JSON.parse(readFileSync(new URL('../src/data/destiny2/characters.json',import.meta.url),'utf8'))
 function harness(development,session=new Map()){
@@ -19,10 +20,10 @@ function harness(development,session=new Map()){
  const jsx=(type,props,key)=>({type,props,key})
  const hot={on:(name,callback)=>events.set(name,callback),off:(name)=>events.delete(name)}
  const math=Object.create(Math);math.random=()=>0
- const modules={react,'react/jsx-runtime':{jsx,jsxs:jsx,Fragment:'fragment'},'./data':{characters:pool,releases},'../weapons/assets':{assetUrl:(path)=>path},'../weapons/weapons.css':{},'./characters.css':{},'./ClueIcons':{default:()=>null},'./CategoryHelp':{default:()=>null},'../weapons/DailyCounter':{default:()=>null}}
+ const modules={'../../daily-reset.ts':reset,react,'react/jsx-runtime':{jsx,jsxs:jsx,Fragment:'fragment'},'./data':{characters:pool,releases},'../weapons/assets':{assetUrl:(path)=>path},'../weapons/weapons.css':{},'./characters.css':{},'./ClueIcons':{default:()=>null},'./CategoryHelp':{default:()=>null},'../weapons/DailyCounter':{default:()=>null}}
  for(const [key,file] of [['../weapons/logic','logic.ts'],['../weapons/daily','daily.ts']]) {
   const {outputText}=ts.transpileModule(readFileSync(new URL(`../src/games/weapons/${file}`,import.meta.url),'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2023,module:ts.ModuleKind.CommonJS}})
-  const exports={};runInNewContext(outputText,{exports,crypto,require:()=>modules['../weapons/logic']});modules[key]=exports
+  const exports={};runInNewContext(outputText,{exports,crypto,require:(name)=>name==='./logic'?modules['../weapons/logic']:modules[name]});modules[key]=exports
  }
  for(const [module,file]of [['./logic','logic.ts'],['./daily','daily.ts'],['./WinSummary','WinSummary.tsx'],['Characters','Characters.tsx']]){
   const source=readFileSync(new URL(`../src/games/characters/${file}`,import.meta.url),'utf8').replaceAll('import.meta.env.DEV','__development').replaceAll('import.meta.hot','__hot')
